@@ -464,7 +464,7 @@ you need to use from kubeadm to create pod network and initialize the cluster on
         creates: pod_network_setup.txt
 ```
 
-* we use from flannel for networking in k8s . you can use from other solution such as Calico or other third party network's drivers.
+* we use from flannel for networking in k8s.you can use from other solution such as Calico or ... base on your situation.
 
 run master playbook with this command:
 
@@ -643,7 +643,7 @@ kubectl get services
 
 * if you want to add new masters to cluster you should add it to ansible's hosts file in masters and cmasters section and /etc/hosts file and dhcp config file with mac address and /etc/haproxy/haproxy.cfg file.after that you shoud run initial.yml and kube-dependencies.yml and cmasters.yml.
 
-*  you can confirm that new nodes added in to the cluster with this command:
+you can confirm that new nodes added in to the cluster with this command:
 
 ```ssh
 kubectl get nodes
