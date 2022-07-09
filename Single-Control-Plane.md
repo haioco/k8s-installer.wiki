@@ -1,10 +1,10 @@
-### Requirment :
+# Requirment :
 
-#### Software requirment :
+## Software requirment :
 
 3 VMs with Ubuntu 18.04 or ubuntu 20.04
 
-#### Hardware requirment :
+## Hardware requirment :
 
 at least 2GB Memory and 2Cores CPU with 20GB HDD
 
@@ -20,7 +20,7 @@ all of nodes should have root access with password.
 
 we will install ansible on master node so it should has ssh access to all of the worker nodes.
 
-### edit hosts files
+# edit hosts files
 
 before start edit hosts files and add these lines end of them
 
@@ -36,7 +36,7 @@ add these lines to end of file :
 >192.168.1.5 worker2
 ></pre>
 
-### create ssh access from master node to workers
+# create ssh access from master node to workers
 
 ```ssh
 ssh-keygen
@@ -72,7 +72,7 @@ ssh-copy-id root@192.168.1.5
 >type root password
 ></pre>
 
-### install ansible
+# install ansible
 
 in this tutorial we will use from ansible and playbook so we need to install ansible on master node
 
@@ -81,7 +81,7 @@ sudo apt update
 sudo apt-get install ansible
 ```
 
-### clone the latest version of project:
+# clone the latest version of project:
 
 ```ssh
 cd ~
@@ -89,7 +89,7 @@ git clone https://github.com/haioco/k8s-installer.git
 cd k8s-installer/SingleMaster/
 ```
 
-### ansible hosts file
+# ansible hosts file
 
 to see the ansible hosts files run this command:
 
@@ -139,7 +139,7 @@ now you should see this output in terminal:
 >}
 ></pre>
 
-### create a sudo user in all of nodes
+# create a sudo user in all of nodes
 
 you need to create a sudo user (passwordless) in all of nodes so use from initial.yml :
 
@@ -168,7 +168,7 @@ run the initial playbook with this command:
 ansible-playbook -i hosts ~/kube-cluster/initial.yml
 ```
 
-### install dependencies
+# install dependencies
 
 now you need to install some dependencies in all of nodes so use from kube-dependencies.yml :
 
@@ -219,7 +219,7 @@ run the kube-dependencies playbook with this command:
 ansible-playbook -i hosts ~/kube-cluster/kube-dependencies.yml
 ```
 
-### initialize master node
+# initialize master node
 
 you need to use from kubeadm to create pod network and initialize the cluster on master node so use from master.yml:
 
@@ -265,7 +265,7 @@ run master playbook with this command:
 ansible-playbook -i hosts ~/kube-cluster/master.yml
 ```
 
-### join workers to clusters
+# join workers to clusters
 
 after that you need to prepare and join workers to the cluster so use from workers.yml with this content:
 
@@ -295,7 +295,7 @@ run workers playbook with this command:
 ```ssh
 ansible-playbook -i hosts ~/kube-cluster/worker.yml
 ```
-### running test
+# running test
 
 now switch user to ubuntu in master node or login with ubuntu user:
 
@@ -317,7 +317,7 @@ result should be as same as below:
 >worker2   Ready    < >          47s     v1.24.2
 ></pre>
 
-### Deploy a project
+# Deploy a project
 
 now we can deploy a project with k8s cluster.for example for nginx you can run these commands on master node:
 
