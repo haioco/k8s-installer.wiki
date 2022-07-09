@@ -1,6 +1,7 @@
 # k8s-installer
 
 ## State 1 (Single Control Plane) :
+## State 2 (Multiple Control Plane with HAproxy) :
 
 1 master node as a control plane
 
@@ -274,7 +275,7 @@ kubectl expose deploy nginx --port 80 --target-port 80 --type NodePort
 ```ssh
 kubectl get services
 ```
-## State 2 (Multiple Control Plane with HAproxy) :
+
 
 ###in this state we should have at least 7 VMs .
 
