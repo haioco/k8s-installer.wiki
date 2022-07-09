@@ -89,15 +89,15 @@ git clone https://github.com/haioco/k8s-installer.git
 cd k8s-installer/SingleMaster/
 ```
 
-### edit ansible hosts file
+### ansible hosts file
 
-to edit ansible hosts files run this command:
+to see the ansible hosts files run this command:
 
 ```ssh
-nano ~/k8s-installer/SingleMaster/hosts
+cat ~/k8s-installer/SingleMaster/hosts
 ```
 
-add these lines to hosts file:
+there are these lines in hosts file:
 
 ><pre>[masters]
 >master ansible_host=192.168.1.3 ansible_user=root
@@ -141,7 +141,7 @@ now you should see this output in terminal:
 
 ### create a sudo user in all of nodes
 
-we need to create a sudo user (passwordless) in all of nodes so create a new file initial.yml with this content:
+you need to create a sudo user (passwordless) in all of nodes so use from initial.yml :
 
 ```ssh
 - hosts: all
@@ -162,7 +162,7 @@ we need to create a sudo user (passwordless) in all of nodes so create a new fil
         - ~/.ssh/id_rsa.pub
 ```
 
-run the  initial playbook with this command:
+run the initial playbook with this command:
 
 ```ssh
 ansible-playbook -i hosts ~/kube-cluster/initial.yml
@@ -170,7 +170,7 @@ ansible-playbook -i hosts ~/kube-cluster/initial.yml
 
 ### install dependencies
 
-now we need to install some dependencies in all of nodes so create a new file kube-dependencies.yml with this content:
+now you need to install some dependencies in all of nodes so use from kube-dependencies.yml :
 
 ```ssh
 - hosts: all
@@ -221,7 +221,7 @@ ansible-playbook -i hosts ~/kube-cluster/kube-dependencies.yml
 
 ### initialize master node
 
-we need to use from kubeadm to create pod network and initialize the cluster on master node so crate a new file master.yml with this content:
+you need to use from kubeadm to create pod network and initialize the cluster on master node so use from master.yml:
 
 ```ssh
 - hosts: master
@@ -257,7 +257,7 @@ we need to use from kubeadm to create pod network and initialize the cluster on 
         creates: pod_network_setup.txt
 ```
 
-* we use from flannel for networking in k8s . you can use from other solution such as Calico base on your situation.
+* we use from flannel for networking in k8s . you can use from other solution such as Calico or ... base on your situation.
 
 run master playbook with this command:
 
@@ -267,7 +267,7 @@ ansible-playbook -i hosts ~/kube-cluster/master.yml
 
 ### join workers to clusters
 
-after that we need to prepare workers so create a new file workers.yml with this content:
+after that you need to prepare and join workers to the cluster so use from workers.yml with this content:
 
 ```ssh
 - hosts: master
@@ -289,7 +289,7 @@ after that we need to prepare workers so create a new file workers.yml with this
         chdir: $HOME
         creates: node_joined.txt
 ```
- 
+
 run workers playbook with this command:
 
 ```ssh
