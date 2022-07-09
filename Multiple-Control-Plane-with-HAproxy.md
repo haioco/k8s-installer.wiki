@@ -14,11 +14,11 @@ in this state we should have at least 7 VMs:
 
 * All of VMs should have Clean OS with unique Mac Address.We suggest you to install OS from the lastest realease.please use from ISO to install OS and do not use from any templates.master and worker nodes do not have direct access to internet and access to internet via  ha node so you can permit or deny them with accept or deny their incoming traffic with iptables rules.
 
-#### software requirements:
+## software requirements:
 
 latest version of ubuntu 20.04.
 
-#### minimum hardware requirements:
+## minimum hardware requirements:
 
 Main VM (Haproxy , dhcp ,...) - OS = Ubuntu 20.04 - 2Core CPU - 2GB Memory - 20GB HDD - (eth0 : 192.168.1.100 - eth1 : WAN IP ) - Hostname ha)
 
@@ -36,7 +36,7 @@ worker3 VM - OS = Ubuntu 20.04 - 2Core CPU - 2GB Memory - 20GB HDD - (eth0 : 192
 
 * you can have any number of workers or masters at the begin of this state. ip addresses and dhcp config may be changed base on your situation.
 
-#### install DHCP 
+## install DHCP 
 
 first of all install and configure DHCP on ha node.
 
@@ -89,7 +89,7 @@ host worker3 {
 service isc-dhcp-server restart
 ```
 
-#### install HAProxy 
+## install HAProxy 
 
 you need to install and configure haproxy on ha node
 
@@ -151,7 +151,7 @@ save configuration and restart haproxy service:
 service haproxy restart
 ```
 
-#### configure iptables and OS
+## configure iptables and OS
 
 you need to have some changes in OS and configure iptables to use ha node as a packet forwarder.
 
@@ -168,7 +168,7 @@ iptables -A FORWARD --in-interface eth0 -j ACCEPT
 iptables-save
 ```
 
-#### edit hosts 
+## edit hosts file 
 
 edit hosts file with nano text editor:
 
@@ -187,7 +187,7 @@ add these lines to end of file
 >192.168.1.106 worker3
 </pre>
 
-#### create ssh access 
+## create ssh access 
 
 create ssh access from ha node to other nodes
 
@@ -263,7 +263,7 @@ ssh-copy-id root@192.168.1.106
 >type root password
 ></pre>
 
-#### install ansible
+## install ansible
 
 in this tutorial we will use from ansible and playbooks so you need to install ansible on ha node:
 
@@ -273,7 +273,7 @@ sudo apt-get install ansible
 ```
 # configuration
 
-#### clone the latest version of project:
+## clone the latest version of project:
 
 ```ssh
 cd ~
@@ -281,7 +281,7 @@ git clone https://github.com/haioco/k8s-installer.git
 cd k8s-installer/SingleMaster/
 ```
 
-#### ansible hosts file
+## ansible hosts file
 
 to see the ansible hosts files run this command:
 
@@ -346,7 +346,7 @@ you should see this output in terminal:
 >}
 ></pre>
 
-#### create a sudo user in all of nodes
+## create a sudo user in all of nodes
 you need to create a sudo user (passwordless) in all of nodes so use from initial.yml :
 
 ```ssh
@@ -373,7 +373,7 @@ run the initial playbook with this command:
 ```ssh
 ansible-playbook -i hosts ~/kube-cluster/initial.yml
 ```
-#### install dependencies
+## install dependencies
 
 now you need to install some dependencies in all of nodes so use from kube-dependencies.yml :
 
@@ -430,7 +430,7 @@ run the kube-dependencies playbook with this command:
 ansible-playbook -i hosts  --limit '!ha' ~/kube-cluster/kube-dependencies.yml
 ```
 
-#### initialize master node
+## initialize master node
 
 you need to use from kubeadm to create pod network and initialize the cluster on master1 node so use from master.yml:
 
@@ -476,7 +476,7 @@ run master playbook with this command:
 ansible-playbook -i hosts ~/kube-cluster/master.yml
 ```
 
-#### join other master nodes to the cluster
+## join other master nodes to the cluster
 
 to join other master nodes to cluster at first run this command on master1 node in /root directory:
 
@@ -534,7 +534,7 @@ if not, open cluster_initialized.txt in master1 node in /root directory and chec
         creates: pod_network_setup.txt
 ```
 
-#### join workers to clusters
+## join workers to clusters
 
 you need to prepare and join workers to the cluster so use from workers.yml with this content:
         
@@ -566,7 +566,7 @@ run workers playbook with this command:
 ansible-playbook -i hosts ~/kube-cluster/worker.yml
 ```
 
-#### copy cluster config to ha node
+## copy cluster config to ha node
 
 in this scenario we use from ha node to manage cluster to copy cluster config file to ha node. so we use from cp-config.yml with this content:
         
@@ -600,7 +600,7 @@ in this scenario we use from ha node to manage cluster to copy cluster config fi
         group: root
 ```
 
-#### install kubectl on ha
+## install kubectl on ha
 
 install the lastest version of kubectl on ha node:
 
@@ -628,7 +628,7 @@ result should be as same as below:
 >worker3   Ready    <none>          1h   v1.24.2
 ></pre>
 
-#### Deploy a project 
+## Deploy a project 
 
 now we can deploy a project with k8s cluster.for example for nginx you can run these commands on master node:
         
