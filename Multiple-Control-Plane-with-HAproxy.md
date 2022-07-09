@@ -275,15 +275,19 @@ sudo apt-get install ansible
 
 #### clone the latest version of project:
 
+```ssh
 cd ~
 git clone https://github.com/haioco/k8s-installer.git
 cd k8s-installer/SingleMaster/
+```
 
 #### ansible hosts file
 
 to see the ansible hosts files run this command:
 
+```ssh
 cat ~/k8s-installer/SingleMaster/hosts
+```
 
 there are these lines in hosts file:
 
