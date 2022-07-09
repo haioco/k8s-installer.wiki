@@ -273,6 +273,7 @@ in this tutorial we will use from ansible and playbooks so you need to install a
 sudo apt update
 sudo apt-get install ansible
 ```
+### configuration
 
 #### clone the latest version of project:
 
