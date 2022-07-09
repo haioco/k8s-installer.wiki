@@ -1,6 +1,4 @@
-
-
-### pre configuration
+### pre-configuration
 
 in this state we should have at least 7 VMs:
 
@@ -20,7 +18,7 @@ in this state we should have at least 7 VMs:
 
 latest version of ubuntu 20.04.
 
-#### hardware requirements:
+#### minimum hardware requirements:
 
 Main VM (Haproxy , dhcp ,...) - OS = Ubuntu 20.04 - 2Core CPU - 2GB Memory - 20GB HDD - (eth0 : 192.168.1.100 - eth1 : WAN IP ) - Hostname ha)
 
@@ -147,7 +145,7 @@ server master2 192.168.1.102:6443 check fall 3 rise 2
 server master3 192.168.1.103:6443 check fall 3 rise 2
 ```
 
-save configuration and restart ha proxy service:
+save configuration and restart haproxy service:
 
 ```ssh
 service haproxy restart
@@ -427,6 +425,7 @@ run the kube-dependencies playbook with this command:
 ```ssh
 ansible-playbook -i hosts  --limit '!ha' ~/kube-cluster/kube-dependencies.yml
 ```
+
 #### initialize master node
 
 you need to use from kubeadm to create pod network and initialize the cluster on master1 node so use from master.yml:
@@ -472,9 +471,10 @@ run master playbook with this command:
 ```ssh
 ansible-playbook -i hosts ~/kube-cluster/master.yml
 ```
+
 #### join other master nodes to the cluster
 
-to join other master nodes to cluster run this command on master1 node in root directory:
+to join other master nodes to cluster at first run this command on master1 node in /root directory:
 
 ```ssh
 sed -n '72p;73p;74p' < cluster_initialized.txt | sed 's/\\//g'  | tr '\n' ' '
@@ -483,10 +483,9 @@ you should see some thing like :
 
 >kubeadm join 192.168.1.100:6443 --token 1r3ho0.3tnbrimzvu6uiwig
 >--discovery-token-ca-cert-hash sha256:93f2389d6617885a176d33467cdba91f7983cee5b2eb79be6fd8a27e25bccbc5
->--control-plane
->--certificate-key 72f3173ec788f270cf1751e49ac554e3629f79f9d28cde002932
+>--control-plane --certificate-key 72f3173ec788f270cf1751e49ac554e3629f79f9d28cde002932
 
-if not, open cluster_initialized.txt in master1 node in /root directory and check it to know these commands are in witch lines.then correct line 6 on cmaster.yml according result.
+if not, open cluster_initialized.txt in master1 node in /root directory and check it to know that above command are in witch lines.then correct line  number 6 on cmaster.yml according to the result.
 
 ```ssh
 - hosts: master1
@@ -596,6 +595,7 @@ in this scenario we use from ha node to manage cluster to copy cluster config fi
         owner: root
         group: root
 ```
+
 #### install kubectl on ha
 
 install the lastest version of kubectl on ha node:
@@ -632,8 +632,9 @@ now we can deploy a project with k8s cluster.for example for nginx you can run t
 kubectl create deployment nginx --image=nginx
 kubectl expose deploy nginx --port 80 --target-port 80 --type NodePort
 ```
+
 you can confirm that nginx is runnig on workers with this command:
-        
+
 ```ssh
 kubectl get services
 ```
