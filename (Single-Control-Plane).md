@@ -162,7 +162,7 @@ we need to create a sudo user (passwordless) in all of nodes so create a new fil
         - ~/.ssh/id_rsa.pub
 ```
 
-run the playbook with this command:
+run the  initial playbook with this command:
 
 ```ssh
 ansible-playbook -i hosts ~/kube-cluster/initial.yml
@@ -213,7 +213,7 @@ now we need to install some dependencies in all of nodes so create a new file ku
        force: yes
 ```
 
-run the playbook with this command:
+run the kube-dependencies playbook with this command:
 
 ```ssh
 ansible-playbook -i hosts ~/kube-cluster/kube-dependencies.yml
@@ -257,9 +257,9 @@ we need to use from kubeadm to create pod network and initialize the cluster on 
         creates: pod_network_setup.txt
 ```
 
-* we use from flannel for networking in k8s . you can use from other solution such as Calico or other third party network's drivers.
+* we use from flannel for networking in k8s . you can use from other solution such as Calico base on your situation.
 
-to initialize master node run master playbook with this command:
+run master playbook with this command:
 
 ```ssh
 ansible-playbook -i hosts ~/kube-cluster/master.yml
@@ -290,7 +290,7 @@ after that we need to prepare workers so create a new file workers.yml with this
         creates: node_joined.txt
 ```
  
-for joining workers to the cluster run workers playbook with this command:
+run workers playbook with this command:
 
 ```ssh
 ansible-playbook -i hosts ~/kube-cluster/worker.yml
