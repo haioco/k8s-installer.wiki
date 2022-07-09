@@ -1,32 +1,34 @@
-1 master node as a control plane
-
-2 worker nodes
-
 ### Requirment :
 
 #### Software requirment :
+
 3 VMs with Ubuntu 18.04 or ubuntu 20.04
 
 #### Hardware requirment :
+
 at least 2GB Memory and 2Cores CPU with 20GB HDD
 
 in this tutorial we have 3 nodes that they have internet access and they have private ip address:
+
 ><pre>
 >master 192.168.1.3
 >worker1 192.168.1.4
 >worker2 192.168.1.5
 ></pre>
+
 all of nodes should have root access with password.
 
 we will install ansible on master node so it should has ssh access to all of the worker nodes.
 
 ### edit hosts files
+
 before start edit hosts files and add these lines end of them
 
 ```ssh
 nano /etc/hosts
 ```
-add these lines to end of file
+
+add these lines to end of file :
 
 ><pre>
 >192.168.1.3 master
@@ -39,6 +41,7 @@ add these lines to end of file
 ```ssh
 ssh-keygen
 ```
+
 ><pre>
 >Enter
 >Enter</pre>
@@ -46,20 +49,28 @@ ssh-keygen
 ```ssh 
 ssh-copy-id root@192.168.1.3
 ```
+
 ><pre>yes
 >type root password
 ></pre>
+
 ```ssh
 ssh-copy-id root@192.168.1.4
 ```
-><pre>yes
->type root password</pre>
+
+><pre>
+>yes
+>type root password
+></pre>
+
 ```ssh
 ssh-copy-id root@192.168.1.5
 ```
+
 ><pre>
 >yes
->type root password</pre>
+>type root password
+></pre>
 
 ### install ansible
 
@@ -69,6 +80,7 @@ in this tutorial we will use from ansible and playbook so we need to install ans
 sudo apt update
 sudo apt-get install ansible
 ```
+
 ### clone the latest version of project:
 
 ```ssh
@@ -101,7 +113,9 @@ now you can test it to make sure that everything work perfect!
 ```ssh
 ansible -i hosts all -m ping -u root
 ```
+
 now you should see this output in terminal:
+
 ><pre>master | SUCCESS => 
 >{
 >    "changed": false, 
@@ -153,7 +167,8 @@ run the playbook with this command:
 ```ssh
 ansible-playbook -i hosts ~/kube-cluster/initial.yml
 ```
-### install some dependencies in all of
+
+### install dependencies
 
 now we need to install some dependencies in all of nodes so create a new file kube-dependencies.yml with this content:
 
@@ -166,34 +181,28 @@ now we need to install some dependencies in all of nodes so create a new file ku
        name: docker.io
        state: present
        update_cache: true
-
    - name: install APT Transport HTTPS
      apt:
        name: apt-transport-https
        state: present
-
    - name: add Kubernetes apt-key
      apt_key:
        url: https://packages.cloud.google.com/apt/doc/apt-key.gpg
        state: present
-
    - name: add Kubernetes' APT repository
      apt_repository:
       repo: deb http://apt.kubernetes.io/ kubernetes-xenial main
       state: present
       filename: 'kubernetes'
-
    - name: install kubelet
      apt:
        name: kubelet=1.24.2-00
        state: present
        update_cache: true
-
    - name: install kubeadm
      apt:
        name: kubeadm=1.24.2-00
        state: present
-
 - hosts: master
   become: yes
   tasks:
@@ -209,6 +218,7 @@ run the playbook with this command:
 ```ssh
 ansible-playbook -i hosts ~/kube-cluster/kube-dependencies.yml
 ```
+
 ### initialize master node
 
 we need to use from kubeadm to create pod network and initialize the cluster on master node so crate a new file master.yml with this content:
@@ -247,7 +257,8 @@ we need to use from kubeadm to create pod network and initialize the cluster on 
         creates: pod_network_setup.txt
 ```
 
-* we use from flannel for networking in k8s . you can use from other solution such as Calico or other third party network's drivers .
+* we use from flannel for networking in k8s . you can use from other solution such as Calico or other third party network's drivers.
+
 to initialize master node run master playbook with this command:
 
 ```ssh
