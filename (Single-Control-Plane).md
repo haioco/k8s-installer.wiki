@@ -77,7 +77,9 @@ git clone https://github.com/haioco/k8s-installer.git
 cd k8s-installer/SingleMaster/
 ```
 
-#### edit hosts file in this directory as an ansible inventory host
+### edit ansible hosts file
+
+to edit ansible hosts files run this command:
 
 ```ssh
 nano ~/k8s-installer/SingleMaster/hosts
@@ -251,6 +253,7 @@ to initialize master node run master playbook with this command:
 ```ssh
 ansible-playbook -i hosts ~/kube-cluster/master.yml
 ```
+
 ### join workers to clusters
 
 after that we need to prepare workers so create a new file workers.yml with this content:
@@ -312,7 +315,7 @@ kubectl create deployment nginx --image=nginx
 kubectl expose deploy nginx --port 80 --target-port 80 --type NodePort
 ```
 
-#### you can confirm that nginx is runnig on workers with this command:
+you can confirm that nginx is runnig on workers with this command:
 
 ```ssh
 kubectl get services
