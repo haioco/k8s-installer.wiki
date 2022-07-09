@@ -20,24 +20,29 @@ all of nodes should have root access with password.
 
 we will install ansible on master node so it should has ssh access to all of the worker nodes.
 
-before start you shoud edit hosts files and add these lines end of them
-#### edit hosts file with nano text editor
+### edit hosts files
+before start edit hosts files and add these lines end of them
+
 ```ssh
 nano /etc/hosts
 ```
-#### add these lines to end of file
+add these lines to end of file
+
 ><pre>
 >192.168.1.3 master
 >192.168.1.4 worker1
 >192.168.1.5 worker2
 ></pre>
-#### create ssh access from master node to workers
+
+### create ssh access from master node to workers
+
 ```ssh
 ssh-keygen
 ```
 ><pre>
 >Enter
 >Enter</pre>
+
 ```ssh 
 ssh-copy-id root@192.168.1.3
 ```
@@ -55,21 +60,31 @@ ssh-copy-id root@192.168.1.5
 ><pre>
 >yes
 >type root password</pre>
-#### in this tutorial we will use from ansible and playbook so we need to install ansible on master node
+
+### install ansible
+
+in this tutorial we will use from ansible and playbook so we need to install ansible on master node
+
 ```ssh
 sudo apt update
 sudo apt-get install ansible
 ```
-#### create directory in master node
+### clone the latest version of project:
+
 ```ssh
-mkdir ~/kube-cluster
-cd ~/kube-cluster</pre>
+cd ~
+git clone https://github.com/haioco/k8s-installer.git
+cd k8s-installer/SingleMaster/
 ```
-#### create and open hosts file in this directory as an ansible inventory host
+
+#### edit hosts file in this directory as an ansible inventory host
+
 ```ssh
-nano ~/kube-cluster/hosts
+nano ~/k8s-installer/SingleMaster/hosts
 ```
-#### add these lines to hosts file:
+
+add these lines to hosts file:
+
 ><pre>[masters]
 >master ansible_host=192.168.1.3 ansible_user=root
 >[workers]
@@ -78,11 +93,13 @@ nano ~/kube-cluster/hosts
 >[all:vars]
 >ansible_python_interpreter=/usr/bin/python3
 ></pre>
-#### now you can test it to make sure that everything work perfect!
+
+now you can test it to make sure that everything work perfect!
+
 ```ssh
 ansible -i hosts all -m ping -u root
 ```
-#### now you should see this output in terminal:
+now you should see this output in terminal:
 ><pre>master | SUCCESS => 
 >{
 >    "changed": false, 
@@ -105,7 +122,11 @@ ansible -i hosts all -m ping -u root
 >
 >}
 ></pre>
-#### we need to create a sudo user (passwordless) in all of nodes so create a new file initial.yml with this content:
+
+### create a sudo user in all of nodes
+
+we need to create a sudo user (passwordless) in all of nodes so create a new file initial.yml with this content:
+
 ```ssh
 - hosts: all
   become: yes
@@ -124,11 +145,16 @@ ansible -i hosts all -m ping -u root
       with_file:
         - ~/.ssh/id_rsa.pub
 ```
-#### run the playbook with this command:
+
+run the playbook with this command:
+
 ```ssh
 ansible-playbook -i hosts ~/kube-cluster/initial.yml
 ```
-#### now we nead to install some dependencies in all of nodes so create a new file kube-dependencies.yml with this content:
+### install some dependencies in all of
+
+now we need to install some dependencies in all of nodes so create a new file kube-dependencies.yml with this content:
+
 ```ssh
 - hosts: all
   become: yes
@@ -175,11 +201,16 @@ ansible-playbook -i hosts ~/kube-cluster/initial.yml
        state: present
        force: yes
 ```
-#### run the playbook with this command:
+
+run the playbook with this command:
+
 ```ssh
 ansible-playbook -i hosts ~/kube-cluster/kube-dependencies.yml
 ```
-#### we need to use from kubeadm to create pod network and initialize the cluster on master node so crate a new file master.yml with this content:
+### initialize master node
+
+we need to use from kubeadm to create pod network and initialize the cluster on master node so crate a new file master.yml with this content:
+
 ```ssh
 - hosts: master
   become: yes
@@ -212,13 +243,18 @@ ansible-playbook -i hosts ~/kube-cluster/kube-dependencies.yml
       args:
         chdir: $HOME
         creates: pod_network_setup.txt
-```        
-#### we use from flannel for networking in k8s . you can use from other solution such as Calico or other third party network's drivers .
-#### run playbook with this command:
+```
+
+* we use from flannel for networking in k8s . you can use from other solution such as Calico or other third party network's drivers .
+to initialize master node run master playbook with this command:
+
 ```ssh
 ansible-playbook -i hosts ~/kube-cluster/master.yml
 ```
+### join workers to clusters
+
 after that we need to prepare workers so create a new file workers.yml with this content:
+
 ```ssh
 - hosts: master
   become: yes
@@ -227,12 +263,9 @@ after that we need to prepare workers so create a new file workers.yml with this
     - name: get join command
       shell: kubeadm token create --print-join-command
       register: join_command_raw
-
     - name: set join command
       set_fact:
         join_command: "{{ join_command_raw.stdout_lines[0] }}"
-
-
 - hosts: workers
   become: yes
   tasks:
@@ -241,32 +274,46 @@ after that we need to prepare workers so create a new file workers.yml with this
       args:
         chdir: $HOME
         creates: node_joined.txt
-```        
-#### run playbook with this command:
+```
+ 
+for joining workers to the cluster run workers playbook with this command:
+
 ```ssh
 ansible-playbook -i hosts ~/kube-cluster/worker.yml
 ```
-# Test
-#### now switch user to ubuntu in master node or login with ubuntu user:
+### running test
+
+now switch user to ubuntu in master node or login with ubuntu user:
+
 ```ssh
 ssh ubuntu@192.168.1.3
 ```
-#### then run kubectl to see status:
+
+then run kubectl to see status:
+
 ```sh
 kubectl get nodes
 ```
-#### result should be as same as below:
+
+result should be as same as below:
+
 ><pre>NAME      STATUS   ROLES           AGE     VERSION
 >master    Ready    control-plane   2m36s   v1.24.2
->worker1   Ready    <none>          47s     v1.24.2
->worker2   Ready    <none>          47s     v1.24.2
+>worker1   Ready    < >          47s     v1.24.2
+>worker2   Ready    < >          47s     v1.24.2
 ></pre>
-#### now we can deploy a project with k8s cluster.for example for nginx you can run these commands on master node:
+
+### Deploy a project
+
+now we can deploy a project with k8s cluster.for example for nginx you can run these commands on master node:
+
 ```sh
 kubectl create deployment nginx --image=nginx
 kubectl expose deploy nginx --port 80 --target-port 80 --type NodePort
 ```
+
 #### you can confirm that nginx is runnig on workers with this command:
+
 ```ssh
 kubectl get services
 ```
