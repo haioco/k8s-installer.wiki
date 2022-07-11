@@ -346,6 +346,14 @@ you should see this output in terminal:
 >}
 ></pre>
 
+## swapoff
+
+swap should be off so use this command for swapoff :
+
+```ssh
+sudo ansible all -m shell -a 'swapoff -a'
+```
+
 ## create a sudo user in all of nodes
 you need to create a sudo user (passwordless) in all of nodes so use from initial.yml :
 
