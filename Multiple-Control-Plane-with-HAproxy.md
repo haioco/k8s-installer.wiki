@@ -577,7 +577,7 @@ you need to prepare and join workers to the cluster so use from workers.yml with
 run workers playbook with this command:
 
 ```ssh
-ansible-playbook -i hosts worker.yml
+ansible-playbook -i hosts workers.yml
 ```
 
 ## copy cluster config to ha node
