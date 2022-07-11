@@ -371,7 +371,7 @@ you need to create a sudo user (passwordless) in all of nodes so use from initia
 run the initial playbook with this command:
 
 ```ssh
-ansible-playbook -i hosts ~/kube-cluster/initial.yml
+ansible-playbook -i hosts initial.yml
 ```
 ## install dependencies
 
@@ -427,7 +427,7 @@ now you need to install some dependencies in all of nodes so use from kube-depen
 run the kube-dependencies playbook with this command:
 
 ```ssh
-ansible-playbook -i hosts  --limit '!ha' ~/kube-cluster/kube-dependencies.yml
+ansible-playbook -i hosts  --limit '!ha' kube-dependencies.yml
 ```
 
 ## initialize master node
@@ -473,7 +473,7 @@ you need to use from kubeadm to create pod network and initialize the cluster on
 run master playbook with this command:
 
 ```ssh
-ansible-playbook -i hosts ~/kube-cluster/master.yml
+ansible-playbook -i hosts master.yml
 ```
 
 ## join other master nodes to the cluster
@@ -534,6 +534,12 @@ if not, open cluster_initialized.txt in master1 node in /root directory and chec
         creates: pod_network_setup.txt
 ```
 
+run cmaster playbook with this command:
+
+```ssh
+ansible-playbook -i hosts cmaster.yml
+```
+
 ## join workers to clusters
 
 you need to prepare and join workers to the cluster so use from workers.yml with this content:
@@ -563,7 +569,7 @@ you need to prepare and join workers to the cluster so use from workers.yml with
 run workers playbook with this command:
 
 ```ssh
-ansible-playbook -i hosts ~/kube-cluster/worker.yml
+ansible-playbook -i hosts worker.yml
 ```
 
 ## copy cluster config to ha node
