@@ -614,6 +614,13 @@ in this scenario we use from ha node to manage cluster to copy cluster config fi
         group: root
 ```
 
+run cp-config.yml playbook with this command:
+
+```ssh
+ansible-playbook -i hosts cp-config.yml
+```
+
+
 ## install kubectl on ha
 
 install the lastest version of kubectl on ha node:
